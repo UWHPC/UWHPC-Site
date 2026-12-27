@@ -20,8 +20,7 @@ export function GET() {
     title: SITE_FULL_NAME,
     description: SITE_TAGLINE,
     intro: [
-      "We are a student design team at the University of Waterloo building high-performance software for computationally intensive workloads.",
-      "We started UWHPC because we were interested in high-performance computing and couldn’t find a community for it at Waterloo.",
+      "We are a student design team at the University of Waterloo building high-performance software for computationally intensive workloads. We started UWHPC because we were interested in the field and couldn’t find a community for it at Waterloo.",
     ],
     content: `${projects}
       <section class="sponsors" aria-label="Sponsors">
