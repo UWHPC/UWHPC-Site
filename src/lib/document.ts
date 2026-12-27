@@ -67,7 +67,7 @@ export function renderPage(page: Page) {
     const current = path === page.path ? ' aria-current="page"' : "";
     return `<a href="${path}"${current}>${label}</a>`;
   }).join("");
-  // Publish the full roster on the homepage and refer to that entity elsewhere.
+  // Publish the full organization on the homepage and refer to that entity elsewhere.
   const organization = page.path === "/" ? organizationSchema : {
     "@context": "https://schema.org",
     "@type": "Organization",

@@ -8,17 +8,18 @@ h1,h2,h3{font-weight:400;letter-spacing:-.02em;line-height:1.3}
 p{color:#b4b4b4;text-wrap:pretty}
 p+p{margin-top:1.3em}
 a{color:inherit;text-decoration:none}
-a:hover{color:#ff8082}
-a:focus-visible{outline:2px solid #ff8082;outline-offset:4px}
-main a{color:#ededed;text-decoration:underline #c9474b 1px;text-underline-offset:.3em}
+a:hover{color:#fff;text-decoration:underline #cd393c 2px;text-underline-offset:.3em}
+a:focus-visible{outline:2px solid #cd393c;outline-offset:4px}
+main a{color:#ededed;text-decoration:underline #cd393c 1px;text-underline-offset:.3em}
 header,footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 32px;padding-inline:32px}
 header{padding-block:22px;font-size:1rem}
 nav{display:flex;gap:30px}
 nav a{color:#b4b4b4;padding-block:8px}
-nav a:hover{color:#fff}
-nav a[aria-current]{color:#fff;text-decoration:underline #c9474b 1px;text-underline-offset:.4em}
+nav a:hover{color:#fff;text-decoration:none}
+nav a[aria-current]{color:#fff;text-decoration:underline #cd393c 1px;text-underline-offset:.4em}
 .brand{padding-block:8px;letter-spacing:-.02em}
-.brand span{color:#e5585c}
+.brand:hover{text-decoration:none}
+.brand span{color:#cd393c}
 main{flex:1;padding:0 32px 128px}
 .intro{max-width:560px;margin:auto;padding:136px 0 112px;text-align:center}
 .intro p{text-wrap:balance}
@@ -26,10 +27,11 @@ h1{font-size:2.5625rem;margin:0 -80px 32px}
 section{max-width:560px;margin:auto}
 section+section{margin-top:88px}
 h2{font-size:1.6875rem;margin-bottom:18px}
+h2 a:hover{color:#cd393c;text-decoration:underline 1px}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:24px;margin-bottom:18px}
 .head h2{margin:0}
 .head>a{font-size:.9375rem;color:#999;text-decoration:none}
-.head>a:hover{color:#ff8082}
+.head>a:hover{color:#fff;text-decoration:underline #cd393c 1px}
 .now{color:#ededed}
 .muted{color:#999}
 .sponsors{max-width:704px;text-align:center}

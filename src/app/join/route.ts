@@ -1,5 +1,5 @@
 import { renderPage } from "@/lib/document";
-import { CONTACT_EMAIL, SOCIAL_LINKS } from "@/lib/site";
+import { CONTACT_EMAIL, RECRUITING, SOCIAL_LINKS } from "@/lib/site";
 
 export const dynamic = "force-static";
 
@@ -11,7 +11,7 @@ export function GET() {
     intro: [],
     content: `<section>
       <h2>Students</h2>
-      <p>When we recruit, it’s at the start of a term, and we announce it on Discord. You can join the server any time to meet the team and ask questions.</p>
+      <p>${RECRUITING}</p>
       <p><a href="${SOCIAL_LINKS.discord}">Join our Discord</a></p>
     </section>
     <section>

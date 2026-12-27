@@ -1,5 +1,5 @@
 import { escapeHtml, projectHead, renderPage, sponsorLogos } from "@/lib/document";
-import { PROJECTS, SITE_FULL_NAME, SITE_TAGLINE } from "@/lib/site";
+import { PROJECTS, SITE_FULL_NAME, SITE_ORIGIN, SITE_TAGLINE } from "@/lib/site";
 
 export const dynamic = "force-static";
 
@@ -19,7 +19,7 @@ export function GET() {
     description: SITE_TAGLINE,
     intro: [
       "We are a student design team at the University of Waterloo building high-performance software for computationally intensive workloads.",
-      "We started UWHPC because we were interested in high-performance computing and couldn’t find a community for it at Waterloo.",
+      SITE_ORIGIN,
     ],
     content: `${projects}
       <section class="sponsors" aria-label="Sponsors">

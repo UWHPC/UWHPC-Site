@@ -1,5 +1,6 @@
 import {
   CONTACT_EMAIL,
+  LEADERSHIP,
   SEDRA_URL,
   SITE_ABOUT,
   SITE_FULL_NAME,
@@ -7,7 +8,6 @@ import {
   SITE_TAGLINE,
   SITE_URL,
   SOCIAL_LINKS,
-  TEAM,
 } from "@/lib/site";
 
 /**
@@ -91,7 +91,7 @@ export const organizationSchema = {
     SOCIAL_LINKS.x,
     SOCIAL_LINKS.discord,
   ],
-  member: TEAM.map((m) => ({
+  member: LEADERSHIP.map((m) => ({
     "@type": "Person",
     name: m.name,
     jobTitle: m.role,

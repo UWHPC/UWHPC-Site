@@ -33,7 +33,7 @@ h3{font-size:1.0625rem;line-height:1.6;letter-spacing:0}
 .muted{font-size:.9375rem}
 .links{display:grid;grid-template-columns:repeat(2,72px);gap:20px;text-align:right;font-size:.9375rem;line-height:1.7rem}
 .links a{color:#999;text-decoration:none}
-.links a:hover{color:#ff8082}
+.links a:hover{color:#fff;text-decoration:underline #cd393c 1px}
 @media(max-width:480px){li{flex-direction:column}.links{grid-template-columns:repeat(2,auto);justify-content:start}}`,
   });
 }
