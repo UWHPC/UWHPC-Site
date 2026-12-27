@@ -46,6 +46,9 @@ export function sponsorLogos() {
   return `<div class="logos">${logos}</div>`;
 }
 
+// Vercel Web Analytics. Vercel serves the script, so it is left out of local builds.
+const analytics = process.env.VERCEL ? '<script defer src="/_vercel/insights/script.js"></script>' : "";
+
 type Page = {
   path: string;
   title: string;
@@ -83,9 +86,11 @@ export function renderPage(page: Page) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} | ${SITE_NAME}</title>
 <meta name="description" content="${description}">
-${page.noindex ? '<meta name="robots" content="noindex,follow">' : ""}
+<meta name="robots" content="${page.noindex ? "noindex,follow" : "max-image-preview:large"}">
 ${page.status === 404 ? "" : `<link rel="canonical" href="${url}">`}
-<link rel="icon" href="/favicon.svg">
+<link rel="icon" href="/favicon-96x96.png" sizes="96x96" type="image/png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:title" content="${title} | ${SITE_NAME}">
 <meta property="og:description" content="${description}">
 <meta property="og:image" content="${SITE_URL}/preview.png">
@@ -118,6 +123,7 @@ ${page.status === 404 ? "" : `<link rel="canonical" href="${url}">`}
     <a href="${SOCIAL_LINKS.discord}">Discord</a>
   </div>
 </footer>
+${analytics}
 </body>
 </html>`;
   return new Response(html, { status: page.status, headers: { "Content-Type": "text/html; charset=utf-8" } });

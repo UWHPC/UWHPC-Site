@@ -29,4 +29,4 @@ Most changes only touch `src/lib/site.ts`, which holds the projects, team, spons
 | `src/lib/figures.ts` | The project visuals |
 | `src/lib/schema.ts` | Structured data for search engines |
 
-Pages are plain HTML and CSS, built ahead of time by Next.js route handlers. They ship no client JavaScript.
+Pages are plain HTML and CSS, built ahead of time by Next.js route handlers. The only client JavaScript is Vercel Web Analytics, which is added when Vercel builds the site.

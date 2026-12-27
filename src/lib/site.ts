@@ -69,7 +69,7 @@ export const PROJECTS: Project[] = [
     progress: "We’re building it now, along with a planner that divides the work based on where the data sits and how the GPUs connect.",
     subtitle: "Beamforming Across Tensor-core Systems",
     description:
-      "Beamforming combines sensor signals to pick out a particular direction. Radio telescopes use it to observe several parts of the sky at once. BATS computes many beams in parallel on GPU tensor cores.",
+      "Beamforming combines sensor signals to pick out a particular direction. Radio telescopes use it to observe several parts of the sky at once, and it’s also used in radar and medical ultrasound. BATS computes many beams in parallel on GPU tensor cores.",
     leads: ["Alyan Salamat", "Shpat Sahiti"],
     featured: true,
   },
