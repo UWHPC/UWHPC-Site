@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import { organizationSchema, websiteSchema } from "@/lib/schema";
 import {
   CONTACT_EMAIL,
@@ -115,7 +116,7 @@ ${page.status === 404 ? "" : `<link rel="canonical" href="${url}">`}
   ${page.content}
 </main>
 <footer>
-  <span>Sedra Student Design Centre, University of Waterloo</span>
+  <span>Sedra Student Design Centre, University of Waterloo<br>This page’s text and layout load in <a href="https://endtimes.dev/why-your-website-should-be-under-14kb-in-size/">under 14&nbsp;KB</a>.</span>
   <div>
     <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>
     <a href="${SOCIAL_LINKS.github}">GitHub</a>
@@ -126,5 +127,8 @@ ${page.status === 404 ? "" : `<link rel="canonical" href="${url}">`}
 ${analytics}
 </body>
 </html>`;
+  // The footer makes this claim, so fail the build if a page outgrows it.
+  const size = gzipSync(html).length;
+  if (size > 14_000) throw new Error(`${page.path} is ${size} bytes compressed, over the 14 KB the footer promises.`);
   return new Response(html, { status: page.status, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }

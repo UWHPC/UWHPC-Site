@@ -41,6 +41,9 @@ h2{font-size:1.6875rem;margin-bottom:18px}
 .logos img{display:block;width:var(--w);height:auto;opacity:.58;transition:opacity .15s}
 .logos a:hover img{opacity:.9}
 footer{padding-block:32px;font-size:.875rem;color:#999}
+footer{align-items:baseline}
+footer span{line-height:1.8}
+footer span a{text-decoration:underline #555 1px;text-underline-offset:.3em}
 footer div{display:flex;flex-wrap:wrap;gap:0 24px}
 footer div a{padding-block:6px}
 @media(max-width:760px){
