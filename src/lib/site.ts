@@ -46,7 +46,12 @@ export const SOCIAL_LINKS = {
 } as const;
 
 export type Project = {
+  slug: string;
   title: string;
+  /** Homepage copy: what it does, why it is interesting, where it stands. */
+  what: string;
+  why: string;
+  progress: string;
   /** Full name, when the title is an acronym or codename. */
   subtitle?: string;
   description: string;
@@ -61,9 +66,13 @@ export type Project = {
 export const PROJECTS: Project[] = [
   {
     title: "BATS",
+    slug: "bats",
+    what: "BATS combines signals from an array of sensors to pick out particular directions. Radio telescopes use this to observe several parts of the sky at once.",
+    why: "Forming many beams is a large matrix multiplication, which GPU tensor cores do well. Splitting it across GPUs is harder, because the best division depends on where the data sits and how the GPUs connect.",
+    progress: "We’re building it now, along with a planner that decides how to divide each workload.",
     subtitle: "Beamforming Across Tensor-core Systems",
     description:
-      "Beamforming combines signals from an array of sensors so that one direction adds up and the rest cancel out. It sits at the core of radio astronomy, radar, and medical ultrasound. Forming many beams across frequency channels is a batched complex matrix multiply, which tensor cores accelerate. BATS is building a distributed tensor-core beamformer across GPUs and nodes, with a planner that chooses how to split the work from the workload, where the data lives, and the interconnect.",
+      "Beamforming combines sensor signals to pick out a particular direction. Radio telescopes use it to observe several parts of the sky at once. We’re building a system that computes many beams in parallel on GPU tensor cores. Its planner decides how to divide the work based on where the data sits and how the GPUs connect.",
     tags: ["CUDA", "Tensor cores", "Multi-GPU"],
     status: "In Progress",
     leads: ["Alyan Salamat", "Shpat Sahiti"],
@@ -71,9 +80,13 @@ export const PROJECTS: Project[] = [
   },
   {
     title: "Maverick",
+    slug: "maverick",
+    what: "Maverick examines the shape of a graph, then chooses how to run neural network inference on it.",
+    why: "Two graphs with the same number of edges can take very different amounts of time. A few highly connected nodes can leave much of a GPU idle.",
+    progress: "We’re building it now, and measuring it against TorchInductor, PyTorch’s compiler.",
     subtitle: "Topology-aware GPU execution of graph neural networks",
     description:
-      "Two graphs with the same number of edges can produce very different GPU workloads: a handful of high-degree nodes can leave most of the GPU waiting. Maverick analyzes the topology of a static graph once and uses it to choose specialized execution strategies for GNN inference, measured against TorchInductor under torch.compile, with the cost of that analysis counted against the speedup.",
+      "Two graphs with the same number of edges can take very different amounts of time to process. A few highly connected nodes can leave much of a GPU idle. Maverick examines each graph once to choose how to run inference. We compare it with TorchInductor and include the time spent analyzing the graph.",
     tags: ["PyTorch", "Triton", "GNNs"],
     status: "In Progress",
     leads: ["James Redekopp", "Vijay Goyal"],
@@ -81,8 +94,12 @@ export const PROJECTS: Project[] = [
   },
   {
     title: "XPU",
+    slug: "xpu",
+    what: "XPU lets the same memory, data layout and math code compile for both CPUs and NVIDIA GPUs.",
+    why: "The two want their data arranged differently, so code written for one rarely suits the other. XPU handles the difference once, for all of our projects.",
+    progress: "The library works, and our Monte Carlo simulation is built on it. The API is still changing.",
     description:
-      "A header-only C++23 library that lets the same allocation, layout, and math code compile for either CPU or NVIDIA CUDA. Backend-aware buffers, structure-of-arrays storage, OpenMP + SIMD parallel loops on the CPU, and launch helpers on the GPU. It's the performance foundation shared across UWHPC projects.",
+      "We use XPU across our projects to share memory management and math code between CPUs and NVIDIA GPUs. The header-only C++23 library provides buffers and data layouts for both platforms. It also supports parallel CPU loops with OpenMP and SIMD, and kernel launches with CUDA.",
     tags: ["C++23", "CUDA", "OpenMP"],
     status: "In Progress",
     href: "https://github.com/UWHPC/xpu",
@@ -90,8 +107,12 @@ export const PROJECTS: Project[] = [
   },
   {
     title: "Variational Monte Carlo",
+    slug: "variational-monte-carlo",
+    what: "Our simulation estimates the ground-state energy of a uniform electron gas by sampling where its electrons could be.",
+    why: "Every electron affects every other, so exact solutions are out of reach for all but the smallest systems. Sampling makes the problem tractable and suits a GPU well.",
+    progress: "The simulation runs on CPUs and GPUs and reports its own statistical uncertainty. We’re now checking it against published results.",
     description:
-      "A Variational Monte Carlo engine in CUDA C++ for the homogeneous electron gas. A plane-wave Slater determinant with a Padé–Jastrow factor, sampled by Metropolis moves in a periodic cell, with Jastrow optimization and blocking analysis for honest error bars.",
+      "Our CUDA C++ simulation estimates the ground-state energy of a uniform electron gas. It samples electron positions with the Metropolis algorithm using a Slater determinant and a Padé–Jastrow factor. We group correlated samples into blocks to estimate the uncertainty in the result.",
     tags: ["CUDA C++", "Monte Carlo", "Many-body physics"],
     status: "In Progress",
     href: "https://github.com/UWHPC/Variational-Monte-Carlo",
@@ -111,6 +132,8 @@ export type Sponsor = {
   logo: string;
   logoWidth: number;
   logoHeight: number;
+  /** Width in px at Gold size, chosen so logos carry equal visual weight. */
+  displayWidth: number;
   href: string;
 };
 
@@ -121,14 +144,16 @@ export const SPONSORS: Sponsor[] = [
     logo: "/sponsors/jane-street.png",
     logoWidth: 529,
     logoHeight: 146,
+    displayWidth: 164,
     href: "https://www.janestreet.com",
   },
   {
     name: "Hudson River Trading",
     tier: "Gold",
-    logo: "/sponsors/hrt.svg",
+    logo: "/sponsors/hrt-mono.svg",
     logoWidth: 100,
     logoHeight: 58,
+    displayWidth: 84,
     href: "https://www.hudsonrivertrading.com",
   },
 ];
@@ -160,40 +185,6 @@ export const FOCUS_AREAS = [
   },
 ] as const;
 
-/**
- * Builds per-page metadata so the canonical URL, the <title>, and the
- * OpenGraph copy stay in step. Without this a page tends to end up
- * advertising three slightly different summaries of itself.
- */
-export function pageMetadata({
-  title,
-  description,
-  path,
-}: {
-  title: string;
-  description: string;
-  path: string;
-}) {
-  return {
-    title,
-    description,
-    alternates: { canonical: path },
-    openGraph: {
-      title: `${title} — ${SITE_NAME}`,
-      description,
-      url: `${SITE_URL}${path}`,
-      siteName: SITE_NAME,
-      type: "website" as const,
-      locale: "en_CA",
-    },
-    twitter: {
-      card: "summary_large_image" as const,
-      title: `${title} — ${SITE_NAME}`,
-      description,
-    },
-  };
-}
-
 /** Sections on /team, in page order. */
 export const TEAM_GROUPS = ["Founders", "Directors", "Core Members"] as const;
 export type TeamGroup = (typeof TEAM_GROUPS)[number];
@@ -202,7 +193,7 @@ export type TeamMember = {
   name: string;
   role: string;
   group: TeamGroup;
-  /** Profile links; a card shows the label dimmed until one is set. */
+  /** Only published profiles appear in the directory. */
   linkedin?: string;
   portfolio?: string;
   /** Photos are no longer shown on /team; kept for the unused home preview. */

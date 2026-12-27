@@ -1,0 +1,108 @@
+import { organizationSchema, websiteSchema } from "@/components/JsonLd";
+import {
+  CONTACT_EMAIL,
+  SITE_NAME,
+  SITE_URL,
+  SOCIAL_LINKS,
+  SPONSORS,
+  SPONSOR_TIERS,
+  type SponsorTier,
+} from "@/lib/site";
+import { styles } from "@/lib/styles";
+
+const pages = ["Projects", "Team", "Sponsors", "Contact", "Join"];
+
+export function escapeHtml(value: string) {
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+}
+
+/** Escapes text and keeps "high-performance" from splitting across lines. */
+export function prose(value: string) {
+  return escapeHtml(value).replaceAll("high-performance", "high\u2011performance");
+}
+
+/** Logo size is a sponsorship benefit, so it follows the tier. */
+const tierScale: Record<SponsorTier, number> = { Diamond: 1.15, Gold: 1, Silver: 0.8, Bronze: 0.6 };
+
+export function sponsorLogos() {
+  const logos = SPONSOR_TIERS.flatMap(tier => SPONSORS.filter(s => s.tier === tier)).map(s =>
+    `<a href="${s.href}"><img style="--w:${Math.round(s.displayWidth * tierScale[s.tier])}px" src="${s.logo}" width="${s.logoWidth}" height="${s.logoHeight}" alt="${escapeHtml(s.name)}"></a>`
+  ).join("");
+  return `<div class="logos">${logos}</div>`;
+}
+
+type Page = {
+  path: string;
+  title: string;
+  description: string;
+  intro: string[];
+  content: string;
+  css?: string;
+  noindex?: boolean;
+};
+
+// Use static route handlers to avoid sending a hydration bundle or prefetches.
+export function renderPage(page: Page) {
+  const nav = pages.map(label => {
+    const path = "/" + label.toLowerCase();
+    const current = path === page.path ? ' aria-current="page"' : "";
+    return `<a href="${path}"${current}>${label}</a>`;
+  }).join("");
+  // Publish the full roster on the homepage and refer to that entity elsewhere.
+  const organization = page.path === "/" ? organizationSchema : {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": organizationSchema["@id"],
+    name: SITE_NAME,
+    url: SITE_URL,
+  };
+  const schema = JSON.stringify([organization, websiteSchema]).replaceAll("<", "\\u003c");
+  const title = escapeHtml(page.title);
+  const description = escapeHtml(page.description);
+  const url = SITE_URL + page.path;
+
+  const html = `<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title} | ${SITE_NAME}</title>
+<meta name="description" content="${description}">
+${page.noindex ? '<meta name="robots" content="noindex,follow">' : ""}
+<link rel="canonical" href="${url}">
+<link rel="icon" href="/favicon.svg">
+<meta property="og:title" content="${title} | ${SITE_NAME}">
+<meta property="og:description" content="${description}">
+<meta property="og:image" content="${SITE_URL}/banner-dark.png">
+<meta property="og:url" content="${url}">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">${schema}</script>
+<style>${styles}${page.css ?? ""}</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">UW<span>HPC</span></a>
+  <nav aria-label="Main">${nav}</nav>
+</header>
+<main>
+  <div class="intro">
+    <h1>${title}</h1>
+    ${page.intro.map(text => `<p>${prose(text)}</p>`).join("")}
+  </div>
+  ${page.content}
+</main>
+<footer>
+  <span>Sedra Student Design Centre, University of Waterloo</span>
+  <div>
+    <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>
+    <a href="${SOCIAL_LINKS.github}">GitHub</a>
+    <a href="${SOCIAL_LINKS.linkedin}">LinkedIn</a>
+    <a href="${SOCIAL_LINKS.discord}">Discord</a>
+  </div>
+</footer>
+</body>
+</html>`;
+  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+}
