@@ -13,6 +13,17 @@ const nextConfig: NextConfig = {
         destination: "/join",
         permanent: false,
       },
+      {
+        source: "/contact",
+        destination: "/join",
+        permanent: false,
+      },
+      // Until there is a first post.
+      {
+        source: "/blog",
+        destination: "/projects",
+        permanent: false,
+      },
     ];
   },
 };

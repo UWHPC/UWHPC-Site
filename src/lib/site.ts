@@ -31,6 +31,14 @@ export const SITE_TAGLINE =
 export const SITE_ABOUT =
   "UWHPC (UW High Performance Computing) is a student design team based at the Sedra Student Design Centre at the University of Waterloo in Waterloo, Ontario, Canada. The team designs and builds high-performance software for computationally intensive workloads. Through hands-on engineering projects, members work across scientific computing, machine learning infrastructure, compilers, distributed systems, and performance engineering.";
 
+/** Why the team exists. Shown on the homepage and in llms.txt. */
+export const SITE_ORIGIN =
+  "We started UWHPC because we were interested in high-performance computing and couldn’t find a community for it at Waterloo.";
+
+/** How students join. Shown on /join and in llms.txt. */
+export const RECRUITING =
+  "When we recruit, it’s at the start of a term, and we announce it on Discord. You can join the server any time to meet the team and ask questions.";
+
 export const CONTACT_EMAIL = "info@uwhpc.com";
 
 /** Canonical UW directory entry. Our strongest third-party authority link. */
@@ -46,12 +54,15 @@ export const SOCIAL_LINKS = {
 } as const;
 
 export type Project = {
+  slug: string;
   title: string;
+  /** Homepage copy: what it does and why it is interesting. */
+  summary: string;
+  /** Where it stands. Shown on the homepage and /projects. */
+  progress: string;
   /** Full name, when the title is an acronym or codename. */
   subtitle?: string;
   description: string;
-  tags: string[];
-  status: string;
   leads?: string[];
   href?: string;
   /** Current flagship work, shown large with its own visual. */
@@ -61,39 +72,43 @@ export type Project = {
 export const PROJECTS: Project[] = [
   {
     title: "BATS",
+    slug: "bats",
+    summary: "BATS combines signals from an array of sensors to pick out particular directions, which is how radio telescopes observe several parts of the sky at once. The hard part is dividing that work across GPUs.",
+    progress: "We’re building it now, along with a planner that divides the work based on where the data sits and how the GPUs connect.",
     subtitle: "Beamforming Across Tensor-core Systems",
     description:
-      "Beamforming combines signals from an array of sensors so that one direction adds up and the rest cancel out. It sits at the core of radio astronomy, radar, and medical ultrasound. Forming many beams across frequency channels is a batched complex matrix multiply, which tensor cores accelerate. BATS is building a distributed tensor-core beamformer across GPUs and nodes, with a planner that chooses how to split the work from the workload, where the data lives, and the interconnect.",
-    tags: ["CUDA", "Tensor cores", "Multi-GPU"],
-    status: "In Progress",
+      "Beamforming combines sensor signals to pick out a particular direction. Radio telescopes use it to observe several parts of the sky at once, and it’s also used in radar and medical ultrasound. BATS computes many beams in parallel on GPU tensor cores.",
     leads: ["Alyan Salamat", "Shpat Sahiti"],
     featured: true,
   },
   {
     title: "Maverick",
+    slug: "maverick",
+    summary: "Maverick examines the shape of a graph, then chooses how to run neural network inference on it. Without that, a few highly connected nodes can leave much of a GPU idle.",
+    progress: "We’re building it now and comparing it with TorchInductor, PyTorch’s compiler. Our timings include analyzing the graph.",
     subtitle: "Topology-aware GPU execution of graph neural networks",
     description:
-      "Two graphs with the same number of edges can produce very different GPU workloads: a handful of high-degree nodes can leave most of the GPU waiting. Maverick analyzes the topology of a static graph once and uses it to choose specialized execution strategies for GNN inference, measured against TorchInductor under torch.compile, with the cost of that analysis counted against the speedup.",
-    tags: ["PyTorch", "Triton", "GNNs"],
-    status: "In Progress",
+      "Two graphs with the same number of edges can take very different amounts of time to process. A few highly connected nodes can leave much of a GPU idle. Maverick examines each graph once to choose how to run inference.",
     leads: ["James Redekopp", "Vijay Goyal"],
     featured: true,
   },
   {
     title: "XPU",
+    slug: "xpu",
+    summary: "XPU lets the same memory, data layout and math code compile for both CPUs and NVIDIA GPUs, even though the two want their data arranged differently.",
+    progress: "We use it for anything we write in C++.",
     description:
-      "A header-only C++23 library that lets the same allocation, layout, and math code compile for either CPU or NVIDIA CUDA. Backend-aware buffers, structure-of-arrays storage, OpenMP + SIMD parallel loops on the CPU, and launch helpers on the GPU. It's the performance foundation shared across UWHPC projects.",
-    tags: ["C++23", "CUDA", "OpenMP"],
-    status: "In Progress",
+      "XPU shares memory management and math code between CPUs and NVIDIA GPUs. The header-only C++23 library provides buffers and data layouts for both platforms. It also supports parallel CPU loops with OpenMP and SIMD, and kernel launches with CUDA.",
     href: "https://github.com/UWHPC/xpu",
     featured: true,
   },
   {
     title: "Variational Monte Carlo",
+    slug: "variational-monte-carlo",
+    summary: "Our simulation estimates the ground-state energy of a uniform electron gas by sampling where its electrons could be. Every electron affects every other, so exact solutions are out of reach for all but the smallest systems.",
+    progress: "The simulation runs on both CPUs and GPUs.",
     description:
-      "A Variational Monte Carlo engine in CUDA C++ for the homogeneous electron gas. A plane-wave Slater determinant with a Padé–Jastrow factor, sampled by Metropolis moves in a periodic cell, with Jastrow optimization and blocking analysis for honest error bars.",
-    tags: ["CUDA C++", "Monte Carlo", "Many-body physics"],
-    status: "In Progress",
+      "Our simulation estimates the ground-state energy of a uniform electron gas. It samples electron positions with the Metropolis algorithm using a Slater determinant and a Padé–Jastrow factor. We group correlated samples into blocks to estimate the uncertainty in the result.",
     href: "https://github.com/UWHPC/Variational-Monte-Carlo",
     featured: true,
   },
@@ -111,6 +126,8 @@ export type Sponsor = {
   logo: string;
   logoWidth: number;
   logoHeight: number;
+  /** Width in px at Gold size, chosen so logos carry equal visual weight. */
+  displayWidth: number;
   href: string;
 };
 
@@ -121,78 +138,19 @@ export const SPONSORS: Sponsor[] = [
     logo: "/sponsors/jane-street.png",
     logoWidth: 529,
     logoHeight: 146,
+    displayWidth: 164,
     href: "https://www.janestreet.com",
   },
   {
     name: "Hudson River Trading",
     tier: "Gold",
-    logo: "/sponsors/hrt.svg",
+    logo: "/sponsors/hrt-mono.svg",
     logoWidth: 100,
     logoHeight: 58,
+    displayWidth: 84,
     href: "https://www.hudsonrivertrading.com",
   },
 ];
-
-/**
- * The five domains from the official Sedra directory entry, which is the
- * source of truth for how the team is described. Order matches the directory.
- */
-export const FOCUS_AREAS = [
-  {
-    title: "Scientific Computing",
-    desc: "Numerical methods and simulation for physics and the computational sciences, including Monte Carlo techniques and large-scale numerical workloads that have to run fast enough to be useful.",
-  },
-  {
-    title: "Machine Learning Infrastructure",
-    desc: "The systems layer beneath the models: data and training pipelines, GPU utilization, and the throughput and memory limits that decide how quickly experiments can actually run.",
-  },
-  {
-    title: "Compilers",
-    desc: "How source becomes fast machine code. Intermediate representations, optimization passes, code generation, and understanding compiler behaviour well enough to know when hand-tuning is worth it.",
-  },
-  {
-    title: "Distributed Systems",
-    desc: "Splitting work across many machines with MPI and related tooling, and handling the coordination, communication, and failure behaviour that comes with it.",
-  },
-  {
-    title: "Performance Engineering",
-    desc: "Profiling real workloads to find bottlenecks, then closing them with vectorization, cache-aware tuning, and low-level work in C, C++, and Rust.",
-  },
-] as const;
-
-/**
- * Builds per-page metadata so the canonical URL, the <title>, and the
- * OpenGraph copy stay in step. Without this a page tends to end up
- * advertising three slightly different summaries of itself.
- */
-export function pageMetadata({
-  title,
-  description,
-  path,
-}: {
-  title: string;
-  description: string;
-  path: string;
-}) {
-  return {
-    title,
-    description,
-    alternates: { canonical: path },
-    openGraph: {
-      title: `${title} — ${SITE_NAME}`,
-      description,
-      url: `${SITE_URL}${path}`,
-      siteName: SITE_NAME,
-      type: "website" as const,
-      locale: "en_CA",
-    },
-    twitter: {
-      card: "summary_large_image" as const,
-      title: `${title} — ${SITE_NAME}`,
-      description,
-    },
-  };
-}
 
 /** Sections on /team, in page order. */
 export const TEAM_GROUPS = ["Founders", "Directors", "Core Members"] as const;
@@ -202,12 +160,9 @@ export type TeamMember = {
   name: string;
   role: string;
   group: TeamGroup;
-  /** Profile links; a card shows the label dimmed until one is set. */
+  /** Only published profiles appear in the directory. */
   linkedin?: string;
   portfolio?: string;
-  /** Photos are no longer shown on /team; kept for the unused home preview. */
-  image?: string;
-  imageClassName?: string;
 };
 
 export const TEAM: TeamMember[] = [
@@ -217,8 +172,6 @@ export const TEAM: TeamMember[] = [
     portfolio: "https://www.redekopp.dev",
     group: "Founders",
     role: "Founder",
-    image: "/team/james1.jpg",
-    imageClassName: "object-cover object-[50%_28%]",
   },
   {
     name: "Karl Keshavarzi",
@@ -226,8 +179,6 @@ export const TEAM: TeamMember[] = [
     portfolio: "https://karlkes.uwce.ca",
     group: "Founders",
     role: "Founder",
-    image: "/team/karl.png",
-    imageClassName: "object-cover object-[50%_28%]",
   },
   {
     name: "Rita Bhowmik",
@@ -235,8 +186,6 @@ export const TEAM: TeamMember[] = [
     portfolio: "https://ritabhowmik.vercel.app",
     group: "Directors",
     role: "Growth & Operations Director",
-    image: "/team/rita-bhowmik.png",
-    imageClassName: "object-cover object-center",
   },
   {
     name: "Shpat Sahiti",
@@ -244,8 +193,6 @@ export const TEAM: TeamMember[] = [
     portfolio: "https://shsahiti.github.io/portfolio/",
     group: "Directors",
     role: "Founding Project Manager",
-    image: "/team/shpat.png",
-    imageClassName: "object-cover object-center",
   },
   {
     name: "Alyan Salamat",
@@ -253,8 +200,6 @@ export const TEAM: TeamMember[] = [
     portfolio: "https://alyansal.github.io/alyan-salamat/",
     group: "Directors",
     role: "Founding Project Manager",
-    image: "/team/alyan.png",
-    imageClassName: "object-cover object-[50%_22%]",
   },
   {
     name: "Julian Salvador",
@@ -262,8 +207,6 @@ export const TEAM: TeamMember[] = [
     portfolio: "https://www.juliansalvador.com",
     group: "Directors",
     role: "Partnerships Director & Core Developer",
-    image: "/team/julian.png",
-    imageClassName: "object-cover object-center",
   },
   {
     name: "Vijay Goyal",
@@ -307,3 +250,6 @@ export const TEAM: TeamMember[] = [
     role: "Core Member",
   },
 ];
+
+/** Founders, directors and managers. The only people named in llms.txt and structured data. */
+export const LEADERSHIP = TEAM.filter((m) => m.group !== "Core Members");

@@ -1,0 +1,31 @@
+import { escapeHtml, projectHead, renderPage, sponsorLogos } from "@/lib/document";
+import { PROJECTS, SITE_FULL_NAME, SITE_ORIGIN, SITE_TAGLINE } from "@/lib/site";
+
+export const dynamic = "force-static";
+
+export function GET() {
+  const projects = PROJECTS.filter(p => p.featured).map(p => {
+    const title = escapeHtml(p.title);
+    return `<section>
+      ${projectHead(p, `<a href="/projects#${p.slug}">${title}</a>`)}
+      <p>${escapeHtml(p.summary)}</p>
+      <p class="now">${escapeHtml(p.progress)}</p>
+    </section>`;
+  }).join("");
+
+  return renderPage({
+    path: "/",
+    title: SITE_FULL_NAME,
+    description: SITE_TAGLINE,
+    intro: [
+      "We are a student design team at the University of Waterloo building high-performance software for computationally intensive workloads.",
+      SITE_ORIGIN,
+    ],
+    content: `${projects}
+      <section class="sponsors" aria-label="Sponsors">
+        <p>We’re grateful for the support of our sponsors.</p>
+        ${sponsorLogos()}
+      </section>`,
+    css: `h2 a{text-decoration-color:#444}h2 a:hover{text-decoration-color:currentColor}section+.sponsors{margin-top:136px}@media(max-width:760px){section+.sponsors{margin-top:88px}}`,
+  });
+}
