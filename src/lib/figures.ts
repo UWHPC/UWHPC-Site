@@ -9,7 +9,7 @@ function beams() {
     const x = -1 + s / 64, k = PI * (x - steer);
     let re = 0, im = 0;
     for (let i = 0; i < 8; i++) { re += cos(k * i); im += sin(k * i); }
-    return `${s ? "L" : "M"}${Math.round(200 + 199 * x)} ${Math.round(210 - (150 * hypot(re, im)) / 8)}`;
+    return `${s ? "L" : "M"}${r1(200 + 199 * x)} ${r1(210 - (150 * hypot(re, im)) / 8)}`;
   }).join("");
   return svg("Signal strength by direction for three beams formed from eight sensors", 56, 158, `<path class="o" d="M1 210h398"/><path d="${beam(-0.5)}${beam(0.5)}"/><path class="r" d="${beam(0)}"/>`);
 }
@@ -45,9 +45,17 @@ const PAIR_CORRELATION = [
 ];
 
 function electrons() {
-  const curve = PAIR_CORRELATION.map((g, k) => `L${r1(1 + ((k + 0.5) / PAIR_CORRELATION.length) * 398)} ${r1(210 - 130 * g)}`).join("");
+  // Two electrons with the same spin are never found at the same point, so the curve starts at zero.
+  const last = PAIR_CORRELATION.length - 0.5;
+  const points = [[1, 210], ...PAIR_CORRELATION.map((g, k) => [1 + ((k + 0.5) / last) * 398, 210 - 150 * g])];
+  // A Catmull–Rom spline, which passes through every measured point.
+  const curve = points.slice(1).map((end, i) => {
+    const start = points[i], before = points[i - 1] ?? start, after = points[i + 2] ?? end;
+    const handles = [0, 1].map(d => [start[d] + (end[d] - before[d]) / 6, end[d] - (after[d] - start[d]) / 6]);
+    return `C${[handles[0][0], handles[1][0], handles[0][1], handles[1][1], ...end].map(r1).join(" ")}`;
+  }).join("");
   return svg("Likelihood of finding two electrons at each distance, rising from zero to a constant", 56, 158,
-    `<path class="o" d="M1 210h398"/><path stroke-dasharray="3 5" d="M1 80h398"/><path class="r" d="M1 210${curve}"/>`);
+    `<path class="o" d="M1 210h398"/><path stroke-dasharray="3 5.06" d="M1 60h398"/><path class="r" d="M1 210${curve}"/>`);
 }
 
 /** Keyed by project slug: [markup, caption]. */
