@@ -55,8 +55,6 @@ export type Project = {
   /** Full name, when the title is an acronym or codename. */
   subtitle?: string;
   description: string;
-  tags: string[];
-  status: string;
   leads?: string[];
   href?: string;
   /** Current flagship work, shown large with its own visual. */
@@ -68,12 +66,10 @@ export const PROJECTS: Project[] = [
     title: "BATS",
     slug: "bats",
     summary: "BATS combines signals from an array of sensors to pick out particular directions, which is how radio telescopes observe several parts of the sky at once. The hard part is dividing that work across GPUs.",
-    progress: "We’re building it now, along with a planner that decides how to divide each workload.",
+    progress: "We’re building it now, along with a planner that divides the work based on where the data sits and how the GPUs connect.",
     subtitle: "Beamforming Across Tensor-core Systems",
     description:
-      "Beamforming combines sensor signals to pick out a particular direction. Radio telescopes use it to observe several parts of the sky at once. We’re building a system that computes many beams in parallel on GPU tensor cores. Its planner decides how to divide the work based on where the data sits and how the GPUs connect.",
-    tags: ["CUDA", "Tensor cores", "Multi-GPU"],
-    status: "In Progress",
+      "Beamforming combines sensor signals to pick out a particular direction. Radio telescopes use it to observe several parts of the sky at once. BATS computes many beams in parallel on GPU tensor cores.",
     leads: ["Alyan Salamat", "Shpat Sahiti"],
     featured: true,
   },
@@ -81,12 +77,10 @@ export const PROJECTS: Project[] = [
     title: "Maverick",
     slug: "maverick",
     summary: "Maverick examines the shape of a graph, then chooses how to run neural network inference on it. Without that, a few highly connected nodes can leave much of a GPU idle.",
-    progress: "We’re building it now, and measuring it against TorchInductor, PyTorch’s compiler.",
+    progress: "We’re building it now, and measuring it against TorchInductor, PyTorch’s compiler, with the time spent analyzing each graph included.",
     subtitle: "Topology-aware GPU execution of graph neural networks",
     description:
-      "Two graphs with the same number of edges can take very different amounts of time to process. A few highly connected nodes can leave much of a GPU idle. Maverick examines each graph once to choose how to run inference. We compare it with TorchInductor and include the time spent analyzing the graph.",
-    tags: ["PyTorch", "Triton", "GNNs"],
-    status: "In Progress",
+      "Two graphs with the same number of edges can take very different amounts of time to process. A few highly connected nodes can leave much of a GPU idle. Maverick examines each graph once to choose how to run inference.",
     leads: ["James Redekopp", "Vijay Goyal"],
     featured: true,
   },
@@ -94,11 +88,9 @@ export const PROJECTS: Project[] = [
     title: "XPU",
     slug: "xpu",
     summary: "XPU lets the same memory, data layout and math code compile for both CPUs and NVIDIA GPUs, even though the two want their data arranged differently.",
-    progress: "The library works, and our Monte Carlo simulation is built on it. The API is still changing.",
+    progress: "It’s our internal library for anything we write in C++.",
     description:
-      "We use XPU across our projects to share memory management and math code between CPUs and NVIDIA GPUs. The header-only C++23 library provides buffers and data layouts for both platforms. It also supports parallel CPU loops with OpenMP and SIMD, and kernel launches with CUDA.",
-    tags: ["C++23", "CUDA", "OpenMP"],
-    status: "In Progress",
+      "XPU shares memory management and math code between CPUs and NVIDIA GPUs. The header-only C++23 library provides buffers and data layouts for both platforms. It also supports parallel CPU loops with OpenMP and SIMD, and kernel launches with CUDA.",
     href: "https://github.com/UWHPC/xpu",
     featured: true,
   },
@@ -106,11 +98,9 @@ export const PROJECTS: Project[] = [
     title: "Variational Monte Carlo",
     slug: "variational-monte-carlo",
     summary: "Our simulation estimates the ground-state energy of a uniform electron gas by sampling where its electrons could be. Every electron affects every other, so exact solutions are out of reach for all but the smallest systems.",
-    progress: "The simulation runs on CPUs and GPUs and reports its own statistical uncertainty. We’re now checking it against published results.",
+    progress: "The simulation runs on both CPUs and GPUs.",
     description:
       "Our CUDA C++ simulation estimates the ground-state energy of a uniform electron gas. It samples electron positions with the Metropolis algorithm using a Slater determinant and a Padé–Jastrow factor. We group correlated samples into blocks to estimate the uncertainty in the result.",
-    tags: ["CUDA C++", "Monte Carlo", "Many-body physics"],
-    status: "In Progress",
     href: "https://github.com/UWHPC/Variational-Monte-Carlo",
     featured: true,
   },
@@ -154,33 +144,6 @@ export const SPONSORS: Sponsor[] = [
   },
 ];
 
-/**
- * The five domains from the official Sedra directory entry, which is the
- * source of truth for how the team is described. Order matches the directory.
- */
-export const FOCUS_AREAS = [
-  {
-    title: "Scientific Computing",
-    desc: "Numerical methods and simulation for physics and the computational sciences, including Monte Carlo techniques and large-scale numerical workloads that have to run fast enough to be useful.",
-  },
-  {
-    title: "Machine Learning Infrastructure",
-    desc: "The systems layer beneath the models: data and training pipelines, GPU utilization, and the throughput and memory limits that decide how quickly experiments can actually run.",
-  },
-  {
-    title: "Compilers",
-    desc: "How source becomes fast machine code. Intermediate representations, optimization passes, code generation, and understanding compiler behaviour well enough to know when hand-tuning is worth it.",
-  },
-  {
-    title: "Distributed Systems",
-    desc: "Splitting work across many machines with MPI and related tooling, and handling the coordination, communication, and failure behaviour that comes with it.",
-  },
-  {
-    title: "Performance Engineering",
-    desc: "Profiling real workloads to find bottlenecks, then closing them with vectorization, cache-aware tuning, and low-level work in C, C++, and Rust.",
-  },
-] as const;
-
 /** Sections on /team, in page order. */
 export const TEAM_GROUPS = ["Founders", "Directors", "Core Members"] as const;
 export type TeamGroup = (typeof TEAM_GROUPS)[number];
@@ -192,9 +155,6 @@ export type TeamMember = {
   /** Only published profiles appear in the directory. */
   linkedin?: string;
   portfolio?: string;
-  /** Photos are no longer shown on /team; kept for the unused home preview. */
-  image?: string;
-  imageClassName?: string;
 };
 
 export const TEAM: TeamMember[] = [
@@ -204,8 +164,6 @@ export const TEAM: TeamMember[] = [
     portfolio: "https://www.redekopp.dev",
     group: "Founders",
     role: "Founder",
-    image: "/team/james1.jpg",
-    imageClassName: "object-cover object-[50%_28%]",
   },
   {
     name: "Karl Keshavarzi",
@@ -213,8 +171,6 @@ export const TEAM: TeamMember[] = [
     portfolio: "https://karlkes.uwce.ca",
     group: "Founders",
     role: "Founder",
-    image: "/team/karl.png",
-    imageClassName: "object-cover object-[50%_28%]",
   },
   {
     name: "Rita Bhowmik",
@@ -222,8 +178,6 @@ export const TEAM: TeamMember[] = [
     portfolio: "https://ritabhowmik.vercel.app",
     group: "Directors",
     role: "Growth & Operations Director",
-    image: "/team/rita-bhowmik.png",
-    imageClassName: "object-cover object-center",
   },
   {
     name: "Shpat Sahiti",
@@ -231,8 +185,6 @@ export const TEAM: TeamMember[] = [
     portfolio: "https://shsahiti.github.io/portfolio/",
     group: "Directors",
     role: "Founding Project Manager",
-    image: "/team/shpat.png",
-    imageClassName: "object-cover object-center",
   },
   {
     name: "Alyan Salamat",
@@ -240,8 +192,6 @@ export const TEAM: TeamMember[] = [
     portfolio: "https://alyansal.github.io/alyan-salamat/",
     group: "Directors",
     role: "Founding Project Manager",
-    image: "/team/alyan.png",
-    imageClassName: "object-cover object-[50%_22%]",
   },
   {
     name: "Julian Salvador",
@@ -249,8 +199,6 @@ export const TEAM: TeamMember[] = [
     portfolio: "https://www.juliansalvador.com",
     group: "Directors",
     role: "Partnerships Director & Core Developer",
-    image: "/team/julian.png",
-    imageClassName: "object-cover object-center",
   },
   {
     name: "Vijay Goyal",

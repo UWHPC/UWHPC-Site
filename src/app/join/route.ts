@@ -1,23 +1,29 @@
 import { renderPage } from "@/lib/document";
-import { SOCIAL_LINKS } from "@/lib/site";
+import { CONTACT_EMAIL, SOCIAL_LINKS } from "@/lib/site";
 
 export const dynamic = "force-static";
 
 export function GET() {
   return renderPage({
     path: "/join",
-    title: "Join UWHPC",
-    description: "Join the UWHPC Discord to meet the team and find a project.",
-    intro: ["Interested in parallel computing? Join us on Discord to tell us what you’d like to work on and ask when we’re meeting next."],
-    content: `<section class="join">
+    title: "Get involved",
+    description: "Join UWHPC as a student, sponsor the team, or get in touch about our work.",
+    intro: [],
+    content: `<section>
+      <h2>Students</h2>
+      <p>When we recruit, it’s at the start of a term, and we announce it on Discord. You can join the server any time to meet the team and ask questions.</p>
       <p><a href="${SOCIAL_LINKS.discord}">Join our Discord</a></p>
-      <p>You can read about our <a href="/projects">projects</a> first. To support the team or work with us on something, <a href="/contact">get in touch</a>.</p>
+    </section>
+    <section>
+      <h2>Sponsors</h2>
+      <p>If your organization would like to support the team, email us and we’ll send you our sponsorship package.</p>
+      <p><a href="mailto:${CONTACT_EMAIL}?subject=Sponsoring%20UWHPC">${CONTACT_EMAIL}</a></p>
+    </section>
+    <section>
+      <h2>Everyone else</h2>
+      <p>If you’re curious about our work, start with our <a href="/projects">projects</a> or the code on <a href="${SOCIAL_LINKS.github}">GitHub</a>. For questions or collaboration, <a href="mailto:${CONTACT_EMAIL}">email us</a>.</p>
+      <p>We’re also on <a href="${SOCIAL_LINKS.linkedin}">LinkedIn</a>, <a href="${SOCIAL_LINKS.instagram}">Instagram</a> and <a href="${SOCIAL_LINKS.x}">X</a>.</p>
     </section>`,
-    css: `
-.intro{padding-bottom:40px}
-.join{text-align:center}
-.join p{text-wrap:balance}
-.join p:first-child{font-size:1.6875rem;letter-spacing:-.02em}
-.join p+p{margin-top:72px}`,
+    css: `h1{margin-bottom:0}`,
   });
 }

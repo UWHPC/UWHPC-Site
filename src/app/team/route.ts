@@ -31,7 +31,7 @@ ul{list-style:none;margin:0;padding:0}
 li{display:flex;justify-content:space-between;gap:4px 24px;padding:10px 0}
 h3{font-size:1.0625rem;line-height:1.6;letter-spacing:0}
 .muted{font-size:.9375rem}
-.links{display:grid;grid-template-columns:repeat(2,72px);gap:20px;font-size:.9375rem;line-height:1.7rem}
+.links{display:grid;grid-template-columns:repeat(2,72px);gap:20px;text-align:right;font-size:.9375rem;line-height:1.7rem}
 .links a{color:#999;text-decoration:none}
 .links a:hover{color:#ff8082}
 @media(max-width:480px){li{flex-direction:column}.links{grid-template-columns:repeat(2,auto);justify-content:start}}`,

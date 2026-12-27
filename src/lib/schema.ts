@@ -24,21 +24,8 @@ import {
  */
 
 /** Stable node id so every page's schema resolves to one shared entity. */
-export const ORG_ID = `${SITE_URL}/#organization`;
+const ORG_ID = `${SITE_URL}/#organization`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
-
-export function JsonLd({ data }: { data: object }) {
-  return (
-    <script
-      type="application/ld+json"
-      // Content is authored in this repo, not user input. The escape is a
-      // guard in case a stray "</script>" ever reaches a copy field.
-      dangerouslySetInnerHTML={{
-        __html: JSON.stringify(data).replace(/</g, "\\u003c"),
-      }}
-    />
-  );
-}
 
 export const organizationSchema = {
   "@context": "https://schema.org",
@@ -56,7 +43,7 @@ export const organizationSchema = {
     "@type": "ImageObject",
     url: `${SITE_URL}/logo-mark-dark-large.svg`,
   },
-  image: `${SITE_URL}/banner-dark.png`,
+  image: `${SITE_URL}/preview.png`,
   description: SITE_ABOUT,
   slogan: SITE_TAGLINE,
   email: CONTACT_EMAIL,
@@ -108,7 +95,6 @@ export const organizationSchema = {
     "@type": "Person",
     name: m.name,
     jobTitle: m.role,
-    ...(m.image ? { image: `${SITE_URL}${m.image}` } : {}),
   })),
 };
 

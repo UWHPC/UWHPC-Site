@@ -1,4 +1,4 @@
-import { organizationSchema, websiteSchema } from "@/components/JsonLd";
+import { organizationSchema, websiteSchema } from "@/lib/schema";
 import {
   CONTACT_EMAIL,
   SITE_NAME,
@@ -6,11 +6,17 @@ import {
   SOCIAL_LINKS,
   SPONSORS,
   SPONSOR_TIERS,
+  type Project,
   type SponsorTier,
 } from "@/lib/site";
 import { styles } from "@/lib/styles";
 
-const pages = ["Projects", "Team", "Sponsors", "Contact", "Join"];
+const pages = [
+  ["/projects", "Projects"],
+  ["/team", "Team"],
+  ["/sponsors", "Sponsors"],
+  ["/join", "Get involved"],
+];
 
 export function escapeHtml(value: string) {
   return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;")
@@ -20,6 +26,14 @@ export function escapeHtml(value: string) {
 /** Escapes text and keeps "high-performance" from splitting across lines. */
 export function prose(value: string) {
   return escapeHtml(value).replaceAll("high-performance", "high\u2011performance");
+}
+
+/** A project heading with its source link alongside, once the source is public. */
+export function projectHead(project: Project, heading: string) {
+  const source = project.href
+    ? `<a href="${project.href}" aria-label="${escapeHtml(project.title)} source code">Source</a>`
+    : "";
+  return `<div class="head"><h2>${heading}</h2>${source}</div>`;
 }
 
 /** Logo size is a sponsorship benefit, so it follows the tier. */
@@ -40,12 +54,12 @@ type Page = {
   content: string;
   css?: string;
   noindex?: boolean;
+  status?: number;
 };
 
 // Use static route handlers to avoid sending a hydration bundle or prefetches.
 export function renderPage(page: Page) {
-  const nav = pages.map(label => {
-    const path = "/" + label.toLowerCase();
+  const nav = pages.map(([path, label]) => {
     const current = path === page.path ? ' aria-current="page"' : "";
     return `<a href="${path}"${current}>${label}</a>`;
   }).join("");
@@ -70,11 +84,13 @@ export function renderPage(page: Page) {
 <title>${title} | ${SITE_NAME}</title>
 <meta name="description" content="${description}">
 ${page.noindex ? '<meta name="robots" content="noindex,follow">' : ""}
-<link rel="canonical" href="${url}">
+${page.status === 404 ? "" : `<link rel="canonical" href="${url}">`}
 <link rel="icon" href="/favicon.svg">
 <meta property="og:title" content="${title} | ${SITE_NAME}">
 <meta property="og:description" content="${description}">
-<meta property="og:image" content="${SITE_URL}/banner-dark.png">
+<meta property="og:image" content="${SITE_URL}/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:url" content="${url}">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -104,5 +120,5 @@ ${page.noindex ? '<meta name="robots" content="noindex,follow">' : ""}
 </footer>
 </body>
 </html>`;
-  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+  return new Response(html, { status: page.status, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }

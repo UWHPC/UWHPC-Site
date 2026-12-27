@@ -1,5 +1,5 @@
-// Project diagrams, computed from the maths they describe and rendered at build time.
-const { sin, cos, PI, hypot, abs, exp } = Math;
+// Project diagrams, rendered at build time.
+const { sin, cos, PI, hypot } = Math;
 const r1 = (n: number) => +n.toFixed(1);
 const svg = (label: string, top: number, height: number, body: string) => `<svg viewBox="0 ${top} 400 ${height}" role="img" aria-label="${label}">${body}</svg>`;
 
@@ -27,39 +27,33 @@ function graphs() {
   return svg("Two graphs with 24 nodes and 48 edges. One is evenly connected, the other runs through two hubs", 44, 172, `<path d="${a}${b}"/><path class="d" d="${ad}${bd}"/><path class="d r" d="M300 48h.01M300 212h.01"/>`);
 }
 
-function layout() {
-  // Ten values per array: padded to 16 on the CPU, tightly packed on the GPU.
-  const cells = (y: number, stride: number) => Array.from({ length: stride * 3 }, (_, n) => {
-    const a = Math.floor(n / stride), i = n % stride;
-    return `<rect x="${1 + (n % 16) * 25}" y="${y + Math.floor(n / 16) * 25}" width="19" height="19"${i >= 10 ? ' class="o"' : a === 1 ? ' class="f"' : ""}/>`;
-  }).join("");
-  return svg("Three arrays in memory: padded on the CPU, tightly packed on the GPU", 30, 198,
-    `<text x="0" y="42">CPU</text>${cells(54, 16)}<text x="0" y="170">GPU</text>${cells(182, 10)}`);
-}
+// From the xpu README, with the last call wrapped to fit a phone.
+const code = `<pre><code>constexpr auto N{10'000uz};
+
+xpu::buffer&lt;float&gt; values{N};
+xpu::fill_n(
+  values.data(), values.count(), 1.0f
+);</code></pre>`;
+
+/**
+ * Pair correlation g(r) measured from the Variational-Monte-Carlo engine (main, cd3558e, CPU build).
+ * Its config.cfg with Measure_Sweeps = 1000: 485 electrons, box length 190, optimized Jastrow b.
+ * Positions were read once per sweep in each of 8 runs. Bins are 190/120 wide, starting at zero.
+ */
+const PAIR_CORRELATION = [
+  0.004, 0.024, 0.060, 0.122, 0.205, 0.300, 0.408, 0.511, 0.611, 0.705, 0.788, 0.859, 0.913, 0.951, 0.978, 0.994, 1.002, 1.003, 1.003, 1.000, 0.995, 0.994, 0.994, 0.995, 0.996, 0.997, 1.000, 1.001, 1.001, 1.002, 1.003, 1.003,
+];
 
 function electrons() {
-  // Metropolis samples of a 2D cell under a Padé–Jastrow factor.
-  let seed = 11;
-  const rnd = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
-  const N = 90, w = 1.54, u = (r: number) => (90 * r) / (1 + 22 * r);
-  const p = Array.from({ length: N }, () => [rnd() * w, rnd()]);
-  const d = (a: number[], b: number[]) => { let x = abs(a[0] - b[0]), y = abs(a[1] - b[1]); if (x > w / 2) x = w - x; if (y > 0.5) y = 1 - y; return hypot(x, y); };
-  for (let s = 0; s < N * 400; s++) {
-    const i = Math.floor(rnd() * N), q = [(p[i][0] + (rnd() - 0.5) * 0.14 + w) % w, (p[i][1] + (rnd() - 0.5) * 0.14 + 1) % 1];
-    let dl = 0;
-    for (let j = 0; j < N; j++) if (j !== i) dl += u(d(q, p[j])) - u(d(p[i], p[j]));
-    if (rnd() < exp(2 * dl)) p[i] = q;
-  }
-  const c = p.reduce((a, b) => (hypot(b[0] - w / 2, b[1] - 0.5) < hypot(a[0] - w / 2, a[1] - 0.5) ? b : a));
-  const xy = (q: number[]) => [Math.round(8 + (q[0] / w) * 384), Math.round(6 + q[1] * 248)];
-  const [cx, cy] = xy(c);
-  return svg("Sampled electron positions, spread apart by their repulsion", 0, 260, `<path class="d" d="${p.filter(q => q !== c).map(q => `M${xy(q).join(" ")}h.01`).join("")}"/><path class="d r" d="M${cx} ${cy}h.01"/><circle class="r" cx="${cx}" cy="${cy}" r="14"/>`);
+  const curve = PAIR_CORRELATION.map((g, k) => `L${r1(1 + ((k + 0.5) / PAIR_CORRELATION.length) * 398)} ${r1(210 - 130 * g)}`).join("");
+  return svg("Likelihood of finding two electrons at each distance, rising from zero to a constant", 56, 158,
+    `<path class="o" d="M1 210h398"/><path stroke-dasharray="3 5" d="M1 80h398"/><path class="r" d="M1 210${curve}"/>`);
 }
 
-/** Keyed by project slug: [svg, caption]. */
+/** Keyed by project slug: [markup, caption]. */
 export const figures: Record<string, [string, string]> = {
   bats: [beams(), "Signal strength by direction. Eight sensors form three beams at once."],
   maverick: [graphs(), "Both graphs have 24 nodes and 48 edges. On the right, two nodes carry most of the work."],
-  xpu: [layout(), "The same three arrays in memory. On the CPU, each one is padded so vector instructions line up."],
-  "variational-monte-carlo": [electrons(), "One sampled configuration. Repulsion keeps electrons apart."],
+  xpu: [code, "Allocating an array and filling it with ones. The same code compiles for the CPU or the GPU."],
+  "variational-monte-carlo": [electrons(), "Output from our simulation of 485 electrons: how likely two are to be found at each distance, from close together to far apart. The dashed line shows electrons that ignore each other."],
 };

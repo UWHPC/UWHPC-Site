@@ -26,6 +26,10 @@ h1{font-size:2.5625rem;margin:0 -80px 32px}
 section{max-width:560px;margin:auto}
 section+section{margin-top:88px}
 h2{font-size:1.6875rem;margin-bottom:18px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:24px;margin-bottom:18px}
+.head h2{margin:0}
+.head>a{font-size:.9375rem;color:#999;text-decoration:none}
+.head>a:hover{color:#ff8082}
 .now{color:#ededed}
 .muted{color:#999}
 .sponsors{max-width:704px;text-align:center}
@@ -47,6 +51,7 @@ main{padding:0 20px 72px}
 .intro{padding:72px 0}
 h1{font-size:2.0625rem;margin:0 0 24px}
 h2{font-size:1.5rem;margin-bottom:14px}
+.head{margin-bottom:14px}
 section+section{margin-top:64px}
 .logos,.logos:has(a:nth-child(4)){padding:44px 20px;gap:36px 48px}
 .logos:has(a:nth-child(4)){column-gap:24px}

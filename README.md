@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# uwhpc.com
 
-## Getting Started
+The website of [UW High Performance Computing](https://uwhpc.com), a student design team at the University of Waterloo.
 
-First, run the development server:
+## Run it
+
+You need [Bun](https://bun.sh).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun install
+bun run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000. Before pushing, run `bun run lint` and `bun run build`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Edit it
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Most changes only touch `src/lib/site.ts`, which holds the projects, team, sponsors and links. The pages, search metadata, sitemap and `llms.txt` all read from it.
 
-## Learn More
+- **Add a sponsor:** put a light, single-colour logo with a transparent background in `public/sponsors`, then add an entry to `SPONSORS`. The tier sets its size and order.
+- **Add a team member:** add an entry to `TEAM`.
+- **Publish a project's code:** set `href` on the project and a "Source" link appears.
 
-To learn more about Next.js, take a look at the following resources:
+| File | Contents |
+| --- | --- |
+| `src/app/*/route.ts` | One file per page |
+| `src/lib/document.ts` | The shared header, footer and page template |
+| `src/lib/styles.ts` | Styles shared by every page |
+| `src/lib/figures.ts` | The project visuals |
+| `src/lib/schema.ts` | Structured data for search engines |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Pages are plain HTML and CSS, built ahead of time by Next.js route handlers. They ship no client JavaScript.

@@ -1,6 +1,5 @@
 import {
   CONTACT_EMAIL,
-  FOCUS_AREAS,
   PROJECTS,
   SEDRA_URL,
   SITE_ABOUT,
@@ -17,8 +16,7 @@ import {
  *
  * Generated from the same constants as the JSON-LD and the rendered pages, so
  * it cannot drift out of sync with them. Adding a team member or project in
- * site.ts updates this file automatically; only the hand-written prose in
- * site.ts (SITE_ABOUT, focus descriptions) needs editing by hand.
+ * site.ts updates this file automatically.
  *
  * Note that llms.txt is a proposed convention rather than a ratified standard.
  * It costs little and is ignored harmlessly by anything that does not read it.
@@ -37,18 +35,13 @@ function body(): string {
     `${SITE_NAME} is the ${SITE_FULL_NAME} student design team at the`,
     `University of Waterloo. Canonical site: ${SITE_URL}`,
     "",
-    "## Focus areas",
-    "",
-    ...FOCUS_AREAS.map((a) => `- **${a.title}** — ${a.desc}`),
-    "",
     "## Projects",
     "",
     ...PROJECTS.map((p) =>
       [
-        `- **${p.title}**${p.subtitle ? `: ${p.subtitle}` : ""} (${p.status})`,
+        `- **${p.title}**${p.subtitle ? `: ${p.subtitle}` : ""}`,
         ...(p.leads ? [`  Leads: ${p.leads.join(", ")}`] : []),
-        `  ${p.description}`,
-        `  Tags: ${p.tags.join(", ")}`,
+        `  ${p.description} ${p.progress}`,
         ...(p.href ? [`  Source: ${p.href}`] : []),
       ].join("\n")
     ),
@@ -66,8 +59,7 @@ function body(): string {
     `- Projects: ${SITE_URL}/projects`,
     `- Team: ${SITE_URL}/team`,
     `- Sponsors: ${SITE_URL}/sponsors`,
-    `- Join the team: ${SITE_URL}/join`,
-    `- Contact: ${SITE_URL}/contact`,
+    `- Join, sponsor or contact the team: ${SITE_URL}/join`,
     "",
     "## Elsewhere",
     "",

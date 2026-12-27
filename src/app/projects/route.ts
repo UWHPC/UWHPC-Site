@@ -1,4 +1,4 @@
-import { escapeHtml, renderPage } from "@/lib/document";
+import { escapeHtml, projectHead, renderPage } from "@/lib/document";
 import { figures } from "@/lib/figures";
 import { PROJECTS } from "@/lib/site";
 
@@ -6,17 +6,15 @@ export const dynamic = "force-static";
 
 export function GET() {
   const work = PROJECTS.map(project => {
-    const title = escapeHtml(project.title);
     const leads = project.leads?.map(escapeHtml).join(" and ");
     const figure = figures[project.slug];
-    const source = project.href ? ` <a href="${project.href}" aria-label="${title} source code">Source code</a>` : "";
     return `<section id="${project.slug}">
-      <h2>${title}</h2>
+      ${projectHead(project, escapeHtml(project.title))}
       ${project.subtitle ? `<p class="muted">${escapeHtml(project.subtitle)}</p>` : ""}
       ${figure ? `<figure>${figure[0]}<figcaption>${escapeHtml(figure[1])}</figcaption></figure>` : ""}
       <p>${escapeHtml(project.description)}</p>
-      <p class="now">${escapeHtml(project.progress)}${source}</p>
-      <p class="muted">${project.tags.map(escapeHtml).join(", ")}${leads ? `<br>Led by ${leads}` : ""}</p>
+      <p class="now">${escapeHtml(project.progress)}</p>
+      ${leads ? `<p class="muted">Led by ${leads}</p>` : ""}
     </section>`;
   }).join("");
 
@@ -29,17 +27,17 @@ export function GET() {
     css: `
 section+section{margin-top:128px}
 section{scroll-margin-top:40px}
-h2:has(+.muted){margin-bottom:4px}
+.head:has(+.muted){margin-bottom:4px}
 .muted{font-size:.9375rem}
 figure{margin:40px 0 36px}
 figcaption{margin-top:20px;font-size:.875rem;line-height:1.5;color:#999;text-wrap:pretty}
+pre{margin:0;padding:32px;overflow-x:auto;background:#1a1a1a;color:#c8c8c8;font:.875rem/1.7 ui-monospace,Menlo,Consolas,monospace}
+code{font:inherit}
 svg{display:block;width:100%;fill:none;stroke:#7d7d7d}
 svg .r{stroke:#e5585c}
 svg .d{stroke-width:5;stroke-linecap:round;stroke:#a8a8a8}
 svg .d.r{stroke:#e5585c;stroke-width:7}
-svg .f{fill:#c04a4e;stroke:#c04a4e}
 svg .o{stroke:#3d3d3d}
-svg text{font-size:13px;fill:#999;stroke:none}
-@media(max-width:760px){section+section{margin-top:88px}}`,
+@media(max-width:760px){section+section{margin-top:88px}pre{padding:24px 20px;font-size:.8125rem}}`,
   });
 }
