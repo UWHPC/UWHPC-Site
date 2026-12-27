@@ -8,9 +8,8 @@ export function GET() {
     const title = escapeHtml(p.title);
     const source = p.href ? ` <a href="${p.href}" aria-label="${title} source code">Source code</a>` : "";
     return `<section>
-      <h2>${title}</h2>
-      <p>${escapeHtml(p.what)}</p>
-      <p>${escapeHtml(p.why)}</p>
+      <h2><a href="/projects#${p.slug}">${title}</a></h2>
+      <p>${escapeHtml(p.summary)}</p>
       <p class="now">${escapeHtml(p.progress)}${source}</p>
     </section>`;
   }).join("");
@@ -27,6 +26,6 @@ export function GET() {
         <p>We’re grateful for the support of our sponsors.</p>
         ${sponsorLogos()}
       </section>`,
-    css: `section+.sponsors{margin-top:136px}@media(max-width:760px){section+.sponsors{margin-top:88px}}`,
+    css: `h2 a{text-decoration-color:#444}h2 a:hover{text-decoration-color:currentColor}section+.sponsors{margin-top:136px}@media(max-width:760px){section+.sponsors{margin-top:88px}}`,
   });
 }

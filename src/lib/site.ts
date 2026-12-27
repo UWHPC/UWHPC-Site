@@ -48,9 +48,9 @@ export const SOCIAL_LINKS = {
 export type Project = {
   slug: string;
   title: string;
-  /** Homepage copy: what it does, why it is interesting, where it stands. */
-  what: string;
-  why: string;
+  /** Homepage copy: what it does and why it is interesting. */
+  summary: string;
+  /** Where it stands. Shown on the homepage and /projects. */
   progress: string;
   /** Full name, when the title is an acronym or codename. */
   subtitle?: string;
@@ -67,8 +67,7 @@ export const PROJECTS: Project[] = [
   {
     title: "BATS",
     slug: "bats",
-    what: "BATS combines signals from an array of sensors to pick out particular directions. Radio telescopes use this to observe several parts of the sky at once.",
-    why: "Forming many beams is a large matrix multiplication, which GPU tensor cores do well. Splitting it across GPUs is harder, because the best division depends on where the data sits and how the GPUs connect.",
+    summary: "BATS combines signals from an array of sensors to pick out particular directions, which is how radio telescopes observe several parts of the sky at once. The hard part is dividing that work across GPUs.",
     progress: "We’re building it now, along with a planner that decides how to divide each workload.",
     subtitle: "Beamforming Across Tensor-core Systems",
     description:
@@ -81,8 +80,7 @@ export const PROJECTS: Project[] = [
   {
     title: "Maverick",
     slug: "maverick",
-    what: "Maverick examines the shape of a graph, then chooses how to run neural network inference on it.",
-    why: "Two graphs with the same number of edges can take very different amounts of time. A few highly connected nodes can leave much of a GPU idle.",
+    summary: "Maverick examines the shape of a graph, then chooses how to run neural network inference on it. Without that, a few highly connected nodes can leave much of a GPU idle.",
     progress: "We’re building it now, and measuring it against TorchInductor, PyTorch’s compiler.",
     subtitle: "Topology-aware GPU execution of graph neural networks",
     description:
@@ -95,8 +93,7 @@ export const PROJECTS: Project[] = [
   {
     title: "XPU",
     slug: "xpu",
-    what: "XPU lets the same memory, data layout and math code compile for both CPUs and NVIDIA GPUs.",
-    why: "The two want their data arranged differently, so code written for one rarely suits the other. XPU handles the difference once, for all of our projects.",
+    summary: "XPU lets the same memory, data layout and math code compile for both CPUs and NVIDIA GPUs, even though the two want their data arranged differently.",
     progress: "The library works, and our Monte Carlo simulation is built on it. The API is still changing.",
     description:
       "We use XPU across our projects to share memory management and math code between CPUs and NVIDIA GPUs. The header-only C++23 library provides buffers and data layouts for both platforms. It also supports parallel CPU loops with OpenMP and SIMD, and kernel launches with CUDA.",
@@ -108,8 +105,7 @@ export const PROJECTS: Project[] = [
   {
     title: "Variational Monte Carlo",
     slug: "variational-monte-carlo",
-    what: "Our simulation estimates the ground-state energy of a uniform electron gas by sampling where its electrons could be.",
-    why: "Every electron affects every other, so exact solutions are out of reach for all but the smallest systems. Sampling makes the problem tractable and suits a GPU well.",
+    summary: "Our simulation estimates the ground-state energy of a uniform electron gas by sampling where its electrons could be. Every electron affects every other, so exact solutions are out of reach for all but the smallest systems.",
     progress: "The simulation runs on CPUs and GPUs and reports its own statistical uncertainty. We’re now checking it against published results.",
     description:
       "Our CUDA C++ simulation estimates the ground-state energy of a uniform electron gas. It samples electron positions with the Metropolis algorithm using a Slater determinant and a Padé–Jastrow factor. We group correlated samples into blocks to estimate the uncertainty in the result.",
