@@ -1,6 +1,6 @@
 import { escapeHtml, renderPage } from "@/lib/document";
 import { figures } from "@/lib/figures";
-import { FOCUS_AREAS, PROJECTS } from "@/lib/site";
+import { PROJECTS } from "@/lib/site";
 
 export const dynamic = "force-static";
 
@@ -19,16 +19,13 @@ export function GET() {
       <p class="muted">${project.tags.map(escapeHtml).join(", ")}${leads ? `<br>Led by ${leads}` : ""}</p>
     </section>`;
   }).join("");
-  const areas = FOCUS_AREAS.map(area =>
-    `<details><summary>${area.title}</summary><p>${escapeHtml(area.desc)}</p></details>`
-  ).join("");
 
   return renderPage({
     path: "/projects",
     title: "Projects",
     description: "Explore UWHPC’s projects in GPU computing, simulation and machine learning.",
     intro: ["We study how to split calculations across processors, from simulating electrons to running neural networks."],
-    content: `${work}<section><h2>Areas of focus</h2>${areas}</section>`,
+    content: work,
     css: `
 section+section{margin-top:128px}
 section{scroll-margin-top:40px}
@@ -43,10 +40,6 @@ svg .d.r{stroke:#e5585c;stroke-width:7}
 svg .f{fill:#c04a4e;stroke:#c04a4e}
 svg .o{stroke:#3d3d3d}
 svg text{font-size:13px;fill:#999;stroke:none}
-details{padding:9px 0}
-summary{cursor:pointer}
-summary::marker{color:#999}
-details p{margin:8px 0 10px}
 @media(max-width:760px){section+section{margin-top:88px}}`,
   });
 }

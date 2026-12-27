@@ -9,7 +9,7 @@ p{color:#b4b4b4;text-wrap:pretty}
 p+p{margin-top:1.3em}
 a{color:inherit;text-decoration:none}
 a:hover{color:#ff8082}
-a:focus-visible,summary:focus-visible{outline:2px solid #ff8082;outline-offset:4px}
+a:focus-visible{outline:2px solid #ff8082;outline-offset:4px}
 main a{color:#ededed;text-decoration:underline #c9474b 1px;text-underline-offset:.3em}
 header,footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 32px;padding-inline:32px}
 header{padding-block:22px;font-size:1rem}
